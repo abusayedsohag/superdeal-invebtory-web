@@ -71,21 +71,22 @@ async function runTestSuite() {
   console.log("\n[Test 4] Testing Direct MongoDB User & Role Seeding...");
   const existingAdmin = await db.collection("users").findOne({ email: "admin@superdeal.com" });
   if (!existingAdmin) {
-    const adminHashedPassword = await hashPassword("admin123456");
+    const adminHashedPassword = await hashPassword("admin123");
     await db.collection("users").insertOne({
-      id: "usr-admin-master",
+      id: "USR-0001",
       name: "Super Administrator",
       email: "admin@superdeal.com",
       passwordHash: adminHashedPassword,
+      provider: "credentials",
       role: "Super Admin",
       status: "Active",
-      phone: "+880 1700 000000",
+      phone: "+880 1700-000000",
       rewardPoints: 1000,
       totalOrders: 0,
       totalSpent: 0,
       createdAt: new Date().toISOString()
     });
-    console.log("✓ Seeded Super Admin: admin@superdeal.com (Password: admin123456)");
+    console.log("✓ Seeded Super Admin: admin@superdeal.com (Password: admin123)");
   }
 
   // Seed Customer Demo

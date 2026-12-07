@@ -19,9 +19,19 @@ export async function POST(request: Request) {
     const db = await getDb();
     const usersCollection = db.collection<UserDocument>("users");
 
-    // Auto-seed default Super Admin and demo accounts if users collection is empty
-    const usersCount = await usersCollection.countDocuments({});
-    if (usersCount === 0) {
+    // Auto-seed any missing sandbox demo accounts (Super Admin, Customer, Inventory Manager, Accountant)
+    const demoEmails = [
+      "admin@superdeal.com",
+      "sayed@example.com",
+      "inventory@superdeal.com",
+      "accountant@superdeal.com",
+    ];
+    const existingDemoUsers = await usersCollection
+      .find({ email: { $in: demoEmails } }, { projection: { email: 1 } })
+      .toArray();
+    const existingEmailSet = new Set(existingDemoUsers.map((u) => u.email));
+
+    if (existingEmailSet.size < demoEmails.length) {
       const defaultAdminPassHash = await hashPassword("admin123");
       const defaultCustomerPassHash = await hashPassword("123456");
       const now = new Date().toISOString();
@@ -86,7 +96,10 @@ export async function POST(request: Request) {
         },
       ];
 
-      await usersCollection.insertMany(seedUsers);
+      const missingSeedUsers = seedUsers.filter((u) => !existingEmailSet.has(u.email));
+      if (missingSeedUsers.length > 0) {
+        await usersCollection.insertMany(missingSeedUsers);
+      }
     }
 
     // Find user in database

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { 
   Lock, 
@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const fromUrl = searchParams.get("from");
 
@@ -24,6 +23,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -54,31 +54,35 @@ function LoginForm() {
 
       const data = await res.json();
       if (data.success && data.user) {
+        setIsRedirecting(true);
         setSuccessMsg(`Welcome back, ${data.user.name}! Redirecting...`);
-        
-        // Dispatch window event so navbar updates instantly
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("authChanged"));
-        }
 
-        // Smart redirect based on Role or original destination (e.g. /checkout)
-        setTimeout(() => {
-          if (fromUrl && !fromUrl.startsWith("/admin")) {
-            router.push(fromUrl);
-          } else if (data.user.role === "Customer") {
-            router.push(fromUrl || "/account");
-          } else {
-            router.push(fromUrl || "/admin/dashboard");
-          }
-          router.refresh();
-        }, 800);
+        const isSafeInternal =
+          !!fromUrl &&
+          fromUrl.startsWith("/") &&
+          !fromUrl.startsWith("//") &&
+          fromUrl !== "/login" &&
+          fromUrl !== "/register";
+
+        const targetUrl =
+          data.user.role === "Customer"
+            ? isSafeInternal && !fromUrl.startsWith("/admin")
+              ? fromUrl
+              : "/account"
+            : isSafeInternal && (fromUrl.startsWith("/admin") || fromUrl === "/checkout")
+              ? fromUrl
+              : "/admin/dashboard";
+
+        // Perform a full navigation so the browser clears stale pre-login router cache and applies the new session cookie
+        window.location.assign(targetUrl);
+        return;
       } else {
         setErrorMsg(data.message || "Invalid credentials");
+        setLoading(false);
       }
     } catch (err) {
       console.error("Login error:", err);
       setErrorMsg("Something went wrong. Please check your connection.");
-    } finally {
       setLoading(false);
     }
   };
@@ -202,11 +206,14 @@ function LoginForm() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || isRedirecting}
             className="btn btn-primary btn-sm btn-block rounded-xl font-bold shadow-md shadow-primary/20 gap-2 mt-2"
           >
-            {loading ? (
-              <span className="loading loading-spinner loading-xs"></span>
+            {loading || isRedirecting ? (
+              <>
+                <span className="loading loading-spinner loading-xs"></span>
+                <span>{isRedirecting ? "Redirecting..." : "Signing In..."}</span>
+              </>
             ) : (
               <>
                 <span>Sign In</span>

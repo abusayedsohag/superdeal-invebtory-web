@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, Suspense } from "react";
 import {
   LayoutDashboard,
@@ -263,7 +263,6 @@ function SidebarLinks({ activeUser, userPermissions }: { activeUser: any; userPe
 }
 
 export default function AdminSidebar() {
-  const router = useRouter();
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [rolePermissions, setRolePermissions] = useState<Record<string, any>>({});
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -271,13 +270,13 @@ export default function AdminSidebar() {
   // Fetch logged in staff profile & permissions
   const fetchAuthUser = async () => {
     try {
-      const res = await fetch("/api/auth/me");
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
       const data = await res.json();
       if (data.success && data.user) {
         setCurrentUser(data.user);
 
         // Fetch permissions for this user's role
-        const rolesRes = await fetch("/api/roles");
+        const rolesRes = await fetch("/api/roles", { cache: "no-store" });
         const rolesData = await rolesRes.json();
         if (rolesData.success && Array.isArray(rolesData.roles)) {
           const matchedRole = rolesData.roles.find((r: any) => r.name === data.user.role);
@@ -306,11 +305,9 @@ export default function AdminSidebar() {
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("authChanged"));
       }
-      router.push("/login");
-      router.refresh();
+      window.location.assign("/login");
     } catch (err) {
       console.error("Logout error:", err);
-    } finally {
       setIsLoggingOut(false);
     }
   };

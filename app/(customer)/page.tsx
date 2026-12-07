@@ -463,8 +463,8 @@ export default function CustomerHomePage() {
                   <Star className="w-3.5 h-3.5 fill-current" /> {d.rating} ({d.reviews})
                 </div>
                 <div className="flex items-center gap-2 pt-1">
-                  <span className="text-lg font-black text-primary">\${d.price}</span>
-                  <span className="text-xs text-base-content/40 line-through">\${d.originalPrice}</span>
+                  <span className="text-lg font-black text-primary">৳{d.price}</span>
+                  <span className="text-xs text-base-content/40 line-through">৳{d.originalPrice}</span>
                 </div>
               </div>
             </div>
@@ -511,8 +511,8 @@ export default function CustomerHomePage() {
                 </div>
                 <div className="flex items-center justify-between pt-2">
                   <div>
-                    <span className="text-xl font-black text-base-content">\${product.price}</span>
-                    <span className="text-xs text-base-content/40 line-through ml-2">\${product.originalPrice}</span>
+                    <span className="text-xl font-black text-base-content">৳{product.price}</span>
+                    <span className="text-xs text-base-content/40 line-through ml-2">৳{product.originalPrice}</span>
                   </div>
                   <Link href={`/products/${product.id}`} className="btn btn-primary btn-sm rounded-xl gap-1">
                     <ShoppingBag className="w-4 h-4" /> View
@@ -549,8 +549,8 @@ export default function CustomerHomePage() {
               <h3 className="font-bold text-sm line-clamp-1">{p.name}</h3>
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-lg font-black text-base-content">\${p.price}</span>
-                  <span className="text-xs text-base-content/40 line-through ml-1.5">\${p.originalPrice}</span>
+                  <span className="text-lg font-black text-base-content">৳{p.price}</span>
+                  <span className="text-xs text-base-content/40 line-through ml-1.5">৳{p.originalPrice}</span>
                 </div>
                 <Link href={`/products/1`} className="btn btn-ghost btn-xs text-primary font-bold">Buy Now</Link>
               </div>
@@ -581,7 +581,7 @@ export default function CustomerHomePage() {
               </div>
               <h3 className="font-bold text-sm line-clamp-1">{na.name}</h3>
               <div className="flex items-center justify-between">
-                <span className="text-lg font-black text-base-content">\${na.price}</span>
+                <span className="text-lg font-black text-base-content">৳{na.price}</span>
                 <Link href={`/products/1`} className="btn btn-primary btn-xs rounded-lg">View Item</Link>
               </div>
             </div>
@@ -611,8 +611,8 @@ export default function CustomerHomePage() {
               <h3 className="font-bold text-sm line-clamp-1">{tp.name}</h3>
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-lg font-black text-base-content">\${tp.price}</span>
-                  <span className="text-xs text-base-content/40 line-through ml-1.5">\${tp.originalPrice}</span>
+                  <span className="text-lg font-black text-base-content">৳{tp.price}</span>
+                  <span className="text-xs text-base-content/40 line-through ml-1.5">৳{tp.originalPrice}</span>
                 </div>
                 <Link href="/products" className="btn btn-sm btn-ghost text-primary">Shop</Link>
               </div>
@@ -684,8 +684,8 @@ export default function CustomerHomePage() {
               <h3 className="font-bold text-sm line-clamp-1">{rec.name}</h3>
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-lg font-black text-base-content">\${rec.price}</span>
-                  <span className="text-xs text-base-content/40 line-through ml-1.5">\${rec.originalPrice}</span>
+                  <span className="text-lg font-black text-base-content">৳{rec.price}</span>
+                  <span className="text-xs text-base-content/40 line-through ml-1.5">৳{rec.originalPrice}</span>
                 </div>
                 <Link href="/products/1" className="btn btn-xs btn-primary rounded-lg">View</Link>
               </div>
@@ -706,7 +706,7 @@ export default function CustomerHomePage() {
                 <img src={rv.image} alt={rv.name} className="w-12 h-12 rounded-xl object-cover bg-base-300 shrink-0" />
                 <div className="min-w-0">
                   <p className="font-bold text-xs truncate">{rv.name}</p>
-                  <p className="text-xs font-black text-primary">\${rv.price}</p>
+                  <p className="text-xs font-black text-primary">৳{rv.price}</p>
                 </div>
               </Link>
             ))}

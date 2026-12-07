@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getStoredWishlist } from "@/lib/wishlist-store";
 import {
@@ -40,7 +39,6 @@ interface UserProfile {
 }
 
 export default function AccountPage() {
-  const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -78,7 +76,7 @@ export default function AccountPage() {
   const fetchProfile = async () => {
     try {
       setLoading(true);
-      const res = await fetch("/api/user/profile");
+      const res = await fetch("/api/user/profile", { cache: "no-store" });
       const data = await res.json();
       if (data.success && data.profile) {
         setProfile(data.profile);
@@ -88,13 +86,12 @@ export default function AccountPage() {
         setDistrict(data.profile.district || "");
         setUpazila(data.profile.upazila || "");
         setAvatar(data.profile.avatar || "");
+        setLoading(false);
       } else {
-        router.push("/login");
+        window.location.replace("/login?from=/account");
       }
     } catch {
-      router.push("/login");
-    } finally {
-      setLoading(false);
+      window.location.replace("/login?from=/account");
     }
   };
 
@@ -163,7 +160,7 @@ export default function AccountPage() {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
       window.dispatchEvent(new Event("authChanged"));
-      router.push("/login");
+      window.location.assign("/login");
     } catch (err) {
       console.error(err);
     }

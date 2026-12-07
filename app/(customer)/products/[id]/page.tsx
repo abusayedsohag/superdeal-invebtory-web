@@ -222,7 +222,7 @@ function ProductDetailContent() {
     "offers": {
       "@type": "Offer",
       "url": `https://superdeal.com/products/${product.id}`,
-      "priceCurrency": "USD",
+      "priceCurrency": "BDT",
       "price": product.price,
       "priceValidUntil": "2026-12-31",
       "itemCondition": "https://schema.org/NewCondition",
@@ -370,7 +370,7 @@ function ProductDetailContent() {
               <span className="text-sm text-base-content/40 line-through ml-3">৳{product.originalPrice.toLocaleString()}</span>
             </div>
             <span className="text-xs font-bold text-success bg-success/10 px-3 py-1 rounded-full">
-              You Save \${(product.originalPrice - product.price).toFixed(2)}
+              You Save ৳{(product.originalPrice - product.price).toFixed(2)}
             </span>
           </div>
 

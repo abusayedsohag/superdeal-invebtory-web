@@ -1015,7 +1015,7 @@ function ProductForm() {
             <div className="space-y-1 bg-emerald-50 p-3 rounded-xl border border-emerald-200">
               <label className="text-xs font-bold uppercase text-emerald-800">Calculated Margin</label>
               <p className="text-xl font-black text-emerald-700">+{marginPercent}%</p>
-              <p className="text-[10px] text-emerald-600">Profit: \${profit.toFixed(2)} / unit</p>
+              <p className="text-[10px] text-emerald-600">Profit: ৳{profit.toFixed(2)} / unit</p>
             </div>
           </div>
         </div>

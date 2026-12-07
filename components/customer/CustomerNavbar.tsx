@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { getStoredCart } from "@/lib/cart-store";
 import { getStoredWishlist } from "@/lib/wishlist-store";
@@ -64,7 +64,6 @@ function NavLinks() {
 }
 
 export default function CustomerNavbar() {
-  const router = useRouter();
   const [currentUser, setCurrentUser] = useState<{
     id: string;
     name: string;
@@ -92,7 +91,7 @@ export default function CustomerNavbar() {
   // Sync current user session
   const fetchCurrentUser = async () => {
     try {
-      const res = await fetch("/api/auth/me");
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
       const data = await res.json();
       if (data.authenticated && data.user) {
         setCurrentUser(data.user);
@@ -120,7 +119,7 @@ export default function CustomerNavbar() {
       await fetch("/api/auth/logout", { method: "POST" });
       setCurrentUser(null);
       window.dispatchEvent(new Event("authChanged"));
-      router.push("/login");
+      window.location.assign("/login");
     } catch (err) {
       console.error("Logout failed:", err);
     }
@@ -164,7 +163,7 @@ export default function CustomerNavbar() {
       {/* Top Notification Bar */}
       <div className="bg-primary text-primary-content text-[10px] sm:text-xs py-1 px-2 sm:px-4 text-center font-medium flex flex-wrap justify-between items-center gap-1">
         <span className="truncate max-w-50 sm:max-w-none">🎉 Mega Sale! Up to 50% Off!</span>
-        <Link href="/admin/dashboard" className="btn btn-[10px] btn-xs btn-outline border-white text-white hover:bg-white hover:text-primary gap-1 py-0.5 h-auto min-h-0">
+        <Link href="/admin/dashboard" prefetch={false} className="btn btn-[10px] btn-xs btn-outline border-white text-white hover:bg-white hover:text-primary gap-1 py-0.5 h-auto min-h-0">
           <ShieldCheck className="w-3 h-3" />
           Admin Panel
         </Link>

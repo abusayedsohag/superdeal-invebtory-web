@@ -83,11 +83,24 @@ export async function middleware(request: NextRequest) {
   // 1. If logged in user tries to visit /login or /register, redirect to appropriate portal
   if (isAuthPage && session) {
     const returnUrl = request.nextUrl.searchParams.get("from");
-    if (returnUrl && !returnUrl.startsWith("/admin")) {
+    const isSafeInternalPath =
+      !!returnUrl &&
+      returnUrl.startsWith("/") &&
+      !returnUrl.startsWith("//") &&
+      returnUrl !== "/login" &&
+      returnUrl !== "/register";
+
+    if (session.role === "Customer") {
+      if (isSafeInternalPath && !returnUrl.startsWith("/admin")) {
+        return NextResponse.redirect(new URL(returnUrl, request.url));
+      }
+      return NextResponse.redirect(new URL("/account", request.url));
+    }
+
+    if (isSafeInternalPath && (returnUrl.startsWith("/admin") || returnUrl === "/checkout")) {
       return NextResponse.redirect(new URL(returnUrl, request.url));
     }
-    const redirectUrl = session.role === "Customer" ? "/account" : "/admin/dashboard";
-    return NextResponse.redirect(new URL(redirectUrl, request.url));
+    return NextResponse.redirect(new URL("/admin/dashboard", request.url));
   }
 
   // 2. Protect Admin Routes (/admin/*)

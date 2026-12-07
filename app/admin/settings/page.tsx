@@ -33,9 +33,9 @@ export default function AdminSettingsPage() {
               </div>
               <div className="space-y-1">
                 <label className="text-xs font-bold uppercase text-slate-500">Currency Symbol</label>
-                <select className="select select-sm select-bordered w-full">
-                  <option>USD (\$)</option>
+                <select className="select select-sm select-bordered w-full" defaultValue="BDT (৳)">
                   <option>BDT (৳)</option>
+                  <option>USD ($)</option>
                   <option>EUR (€)</option>
                 </select>
               </div>

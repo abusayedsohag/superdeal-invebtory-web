@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { 
   User, 
@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 
 function RegisterForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const fromUrl = searchParams.get("from");
 
@@ -34,6 +33,7 @@ function RegisterForm() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -69,28 +69,27 @@ function RegisterForm() {
 
       const data = await res.json();
       if (data.success && data.user) {
+        setIsRedirecting(true);
         setSuccessMsg("🎉 Account created successfully! 50 SuperPoints bonus added. Redirecting...");
-        
-        // Dispatch window event so navbar updates instantly
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new Event("authChanged"));
-        }
 
-        setTimeout(() => {
-          if (fromUrl && !fromUrl.startsWith("/admin")) {
-            router.push(fromUrl);
-          } else {
-            router.push("/account");
-          }
-          router.refresh();
-        }, 1000);
+        const isSafeInternal =
+          !!fromUrl &&
+          fromUrl.startsWith("/") &&
+          !fromUrl.startsWith("//") &&
+          !fromUrl.startsWith("/admin") &&
+          fromUrl !== "/login" &&
+          fromUrl !== "/register";
+
+        const targetUrl = isSafeInternal ? fromUrl : "/account";
+        window.location.assign(targetUrl);
+        return;
       } else {
         setErrorMsg(data.message || "Failed to create account");
+        setLoading(false);
       }
     } catch (err) {
       console.error("Register error:", err);
       setErrorMsg("Something went wrong. Please check your connection.");
-    } finally {
       setLoading(false);
     }
   };
@@ -296,11 +295,14 @@ function RegisterForm() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || isRedirecting}
             className="btn btn-primary btn-sm btn-block rounded-xl font-bold shadow-md shadow-primary/20 gap-2 mt-4"
           >
-            {loading ? (
-              <span className="loading loading-spinner loading-xs"></span>
+            {loading || isRedirecting ? (
+              <>
+                <span className="loading loading-spinner loading-xs"></span>
+                <span>{isRedirecting ? "Redirecting..." : "Creating Account..."}</span>
+              </>
             ) : (
               <>
                 <span>Create My Account</span>

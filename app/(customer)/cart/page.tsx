@@ -211,7 +211,7 @@ export default function CartPage() {
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className="flex items-center gap-1.5 text-primary">
                   <Truck className="w-4 h-4" /> 
-                  {freeShippingNeeded === 0 ? "🎉 You've Unlocked FREE Express Shipping!" : `Add \$${freeShippingNeeded.toFixed(2)} more for FREE Standard Shipping!`}
+                  {freeShippingNeeded === 0 ? "🎉 You've Unlocked FREE Express Shipping!" : `Add ৳${freeShippingNeeded.toFixed(2)} more for FREE Standard Shipping!`}
                 </span>
                 <span>{freeShippingProgress.toFixed(0)}%</span>
               </div>
